@@ -63,12 +63,15 @@ app.get('/api/lesson/:id', async (req, res) => {
   }
   const lessonUnpaid = lessonUnpaidSerializer.serialize(lessonResult)
   const headers = JSON.parse(req.headers)
-  const xPayment = headers['x-payment']
-
   const unpaidResponseData = { 
     message: "Payment required",
     payment: { info: lessonUnpaidInfo, free: lessonUnpaid } 
   }
+
+  if (!headers) {
+    return res.status(402).json(unpaidResponseData);
+  }
+  const xPayment = headers['x-payment']
   
   if (!xPayment) {
     return res.status(402).json(unpaidResponseData);
