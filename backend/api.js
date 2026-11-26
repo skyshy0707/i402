@@ -5,7 +5,6 @@ const multer  = require('multer')
 const path = require('node:path')
 
 const db = require('./db/models/index')
-const { generateFileName, generateHtml, lessonSavingPath } = require('./utils/fromTextToHtml')
 const { lessonUnpaidInfo, paginateResponseData } = require('./serializing/schemes')
 const { 
   lessonCreateSerializer, 
@@ -13,6 +12,7 @@ const {
   lessonUnpaidSerializer,
   lessonListSerializer
 } = require('./serializing/serializers')
+const { generateFileName, generateHtml, lessonSavingPath } = require('./utils/fromTextToHtml')
 const send = require('./utils/USDCSender')
 
 const app = express()
@@ -28,10 +28,7 @@ const storage = multer.diskStorage({
     cb(null, path.join(__dirname, lessonSavingPath))
   },
   filename: (request, file, cb) => {
-    cb(
-      null, 
-      generateFileName(file.originalname)
-    )
+    cb(null, generateFileName(file.originalname))
   }
 })
 const upload = multer({ storage: storage })
@@ -40,7 +37,6 @@ const uploadMiddleware = upload.single('content_data')
 app.use(cors(corsOptions))
 app.use(express.json())
 app.use(express.static(path.join(__dirname, lessonSavingPath)))
-app.use(uploadMiddleware)
 
 
 app.get('/api/lessons', async (req, res) => {
@@ -61,8 +57,13 @@ app.get('/api/lesson/:id', async (req, res) => {
   console.log(`lesson id: ${req.params.id}`)
 
   const lessonResult = await db.Lesson.findByPk(req.params.id)
+
+  if (!lessonResult){
+    return res.status(404).json({ message: `Not found lesson ${req.params.id}` })
+  }
   const lessonUnpaid = lessonUnpaidSerializer.serialize(lessonResult)
-  var xPayment = JSON.parse(req.headers['x-payment'])
+  const headers = JSON.parse(req.headers)
+  const xPayment = headers['x-payment']
 
   const unpaidResponseData = { 
     message: "Payment required",
@@ -89,7 +90,7 @@ app.get('/api/lesson/:id', async (req, res) => {
   return res.status(200).json({ message: 'Success', result: lesson });
 });
 
-app.post('/api/lesson/create', async (req, res) => {
+app.post('/api/lesson/create', uploadMiddleware, async (req, res) => {
     let instance
     const file = req.file
     const lesson = req.body

@@ -17,9 +17,20 @@
             </LessonData>
 
             <form v-on:submit="getLesson" class="form-field">
-                <input :hidden="lockedPayment" type="text" name="paySignature" v-model="paySignature" placeholder="Input your pay signature:" required/>
+                <input 
+                    :hidden="lockedPayment" 
+                    type="text" 
+                    name="paySignature" 
+                    v-model="paySignature" 
+                    placeholder="Input your pay signature:" 
+                    required
+                />
                 <div class="pay-btn-container">
-                    <button type="submit" :hidden="lockedPayment" class="create-btn">Pay</button>
+                    <button 
+                        type="submit" 
+                        :hidden="lockedPayment" 
+                        class="create-btn"
+                    >Pay</button>
                 </div>
             </form>
 
@@ -83,15 +94,15 @@ export default{
                 this.lockedPaymentContent = false
                 this.message = response.data.message
             }).catch((error) => {
-                var paymentDetails = error.response.data.payment
                 if (error.response.status == 402){
+                    const paymentDetails = error.response.data.payment
                     this.paymentDetails = paymentDetails.info
                     this.paymentDetails.price = paymentDetails.free.price
                     this.lesson = paymentDetails.free
                     this.lockedPayment = false
                     this.message = error.response.data.message
                 }
-                else this.message = error.message
+                else this.message = error?.data?.message || error.message
             })
         },
     },

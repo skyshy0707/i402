@@ -30,8 +30,17 @@
             </div>
         </div>
         <div class="new-lesson">
-            <button @click="switchCreateLessonForm" type="button" class="local-margin">+</button>
-            <form v-on:submit="createLesson" v-if="createLessonVisible" enctype="multipart/form-data" class="form-field dark-text">
+            <button 
+                type="button" 
+                class="local-margin"
+                @click="switchCreateLessonForm"
+            >+</button>
+            <form 
+                v-if="createLessonVisible"
+                v-on:submit="createLesson" 
+                enctype="multipart/form-data" 
+                class="form-field dark-text"
+            >
                 <LessonData 
                     :lesson="newLesson" 
                     :isDisabled="!createLessonVisible" 
@@ -136,7 +145,7 @@ export default {
             this.total = response.data.total
             return response ? response.data.items : {}
         },
-        /*For debug to get some user id*/
+        /* Dummy user for debug to get some user id*/
         getAuthorByEmail(email){
             return { id: 6 }
         },
